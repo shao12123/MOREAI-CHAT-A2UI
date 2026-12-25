@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MoreAI A2UI 组件标本</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --line: #e5e7eb;
+      --brand: #0a59f7;
+      --success: #64bb5c;
+      --danger: #e84026;
+      --soft: #f3f4f6;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: "PingFang SC", "Noto Sans SC", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+    a { color: var(--brand); text-decoration: none; }
+    .app { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+    .side {
+      position: sticky; top: 0; height: 100vh; overflow: auto;
+      background: var(--surface); border-right: 1px solid var(--line); padding: 20px 14px;
+    }
+    .side h1 { font-size: 16px; margin: 0 0 6px; }
+    .side p { margin: 0 0 16px; color: var(--muted); font-size: 12px; line-height: 20px; }
+    .group { margin: 14px 0 6px; color: var(--muted); font-size: 11px; letter-spacing: 0.04em; }
+    .side a {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 8px; border-radius: 8px; color: var(--text); font-size: 13px;
+    }
+    .side a:hover, .side a.active { background: #eef4ff; color: var(--brand); }
+    .new-tag {
+      flex: none; border-radius: 999px; padding: 0 6px; font-size: 10px; line-height: 16px;
+      background: #eef4ff; color: var(--brand); font-weight: 600;
+    }
+    h2 .new-tag { margin-left: 8px; vertical-align: middle; font-size: 12px; line-height: 20px; padding: 0 8px; }
+    .main { padding: 28px 32px 64px; max-width: 1080px; }
+    .kicker { color: var(--muted); font-size: 12px; margin: 0 0 6px; }
+    h2 { margin: 0 0 8px; font-size: 24px; line-height: 32px; }
+    .lead { margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 22px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+      padding: 16px; box-shadow: var(--shadow); margin-bottom: 16px;
+    }
+    .card h3 { margin: 0 0 12px; font-size: 14px; }
+    .stage {
+      background: #fff; border: 1px dashed #dbe3f0; border-radius: 16px; padding: 16px;
+    }
+    .bubble {
+      background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px;
+      box-shadow: 0 1px 10px rgb(0 0 0 / 5%), 0 4px 5px rgb(0 0 0 / 8%), 0 2px 4px -1px rgb(0 0 0 / 12%);
+    }
+    .meta { display: grid; grid-template-columns: 120px 1fr; gap: 8px 12px; font-size: 13px; line-height: 20px; }
+    .meta dt { color: var(--muted); }
+    .meta dd { margin: 0; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { background: var(--soft); }
+    .note { color: var(--muted); font-size: 12px; line-height: 20px; margin: 10px 0 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .title-lg { font-size: 18px; line-height: 28px; font-weight: 600; }
+    .body { font-size: 14px; line-height: 22px; }
+    .small { font-size: 12px; line-height: 20px; }
+    .muted { color: var(--muted); }
+    .brand { color: var(--brand); }
+    .ok { color: var(--success); }
+    .bad { color: var(--danger); }
+    .row { display: flex; flex-wrap: wrap; gap: 16px; }
+    .col { display: flex; flex-direction: column; gap: 16px; }
+    .inner-card {
+      border: 1px solid var(--line); border-radius: 16px; padding: 16px; flex: 1 1 16rem;
+      box-shadow: 0 1px 10px rgb(0 0 0 / 5%), 0 4px 5px rgb(0 0 0 / 8%), 0 2px 4px -1px rgb(0 0 0 / 12%);
+    }
+    .tag, .badge, .chip {
+      display: inline-flex; height: 22px; align-items: center; border-radius: 999px;
+      padding: 0 8px; font-size: 12px; font-weight: 600; background: var(--soft); color: #64748b;
+    }
+    .badge.ok { background: #e8f6e6; color: #2f7a2a; }
+    .badge.bad { background: #fdecea; color: #c43322; }
+    .badge.brand { background: #e8effe; color: #0a59f7; }
+    .callout { background: var(--soft); border-radius: 12px; padding: 12px; }
+    .alert { border-radius: 12px; padding: 10px 12px; }
+    .alert.ok { background: #f3faf2; color: inherit; }
+    .alert.bad { background: #fdf3f1; color: inherit; }
+    .alert.brand { background: #f3f7ff; color: inherit; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px 10px 8px 0; font-size: 12px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 500; }
+    .tabs {
+      display: inline-flex; gap: 0; background: var(--soft); border-radius: 8px; padding: 3px; margin-bottom: 12px;
+    }
+    .tabs button {
+      border: 0; background: none; padding: 4px 12px; color: var(--muted); cursor: pointer; border-radius: 6px; height: 30px;
+    }
+    .tabs button.on { color: var(--text); background: #fff; font-weight: 600; box-shadow: 0 1px 2px rgba(15,23,42,.08); }
+    .acc { overflow: hidden; }
+    .acc > div + div { border-top: 1px solid var(--line); }
+    .acc button {
+      width: 100%; border: 0; background: #fff; text-align: left; padding: 10px 0; cursor: pointer;
+      display: flex; justify-content: space-between; font: inherit;
+    }
+    .acc .pane { padding: 0 0 12px; color: var(--muted); font-size: 12px; }
+    .bar { height: 6px; background: var(--soft); border-radius: 999px; overflow: hidden; }
+    .bar > span { display: block; height: 100%; background: var(--brand); }
+    .btn {
+      height: 32px; border: 0; border-radius: 8px; padding: 0 16px; background: var(--brand); color: #fff; cursor: pointer; font-size: 14px;
+    }
+    .btn.outline { background: transparent; color: var(--text); border: 1px solid #d1d5db; }
+    .photo {
+      height: 120px; border-radius: 16px; background: linear-gradient(135deg, #dbe7ff, #f3f4f6);
+      display: flex; align-items: flex-end; padding: 10px; color: var(--muted); font-size: 12px;
+    }
+    .gallery-row { display: grid; gap: 4px; }
+    .gallery-row.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .legend-dot {
+      width: 8px; height: 8px; border-radius: 999px; flex: none;
+    }
+    .alloc-bar { display: flex; height: 10px; overflow: hidden; border-radius: 999px; background: var(--soft); }
+    .alloc-seg { height: 100%; transition: opacity .15s; }
+    .alloc-legend { margin: 8px 0 0; padding: 0; list-style: none; }
+    .alloc-legend li {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin: 0 -6px; padding: 2px 6px; border-radius: 6px; transition: opacity .15s, background .15s;
+    }
+    .alloc-legend li.on { background: #e8eefc; }
+    .alloc-legend li.on .alloc-label { font-weight: 600; }
+    .alloc-legend li.dim { opacity: .4; }
+    .gallery-tile {
+      position: relative; aspect-ratio: 1; border-radius: 14px; padding: 8px;
+      display: flex; align-items: flex-end; color: #475569; font-size: 12px;
+      border: 1px solid var(--line);
+    }
+    .count-badge {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; border-radius: 14px; background: rgba(0,0,0,.45); color: #fff; font-size: 12px;
+    }
+    .count-badge strong { font-size: 16px; }
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; background: #111827; color: #fff; padding: 10px 12px;
+      border-radius: 10px; font-size: 12px; display: none;
+    }
+    .overview { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+    .overview a {
+      display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; color: inherit;
+    }
+    .overview strong { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+    @media (max-width: 860px) {
+      .app { grid-template-columns: 1fr; }
+      .side { position: relative; height: auto; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="side">
+      <h1>A2UI 组件标本</h1>
+      <p>按 moreaidd 当前对话目录整理。点左侧可单独看一个组件。</p>
+      <a href="#overview" data-nav="overview">总览</a>
+      <a href="#compose" data-nav="compose">组成结构</a>
+      <div id="nav"></div>
+    </aside>
+    <main class="main" id="main"></main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    const NEW_COMPONENTS = new Set(["Image", "ImageGrid", "AllocationBar", "Scale"]);
+
+    function newTag(name) {
+      return NEW_COMPONENTS.has(name) ? '<span class="new-tag">新增</span>' : "";
+    }
+
+    const groups = [
+      {
+        name: "布局",
+        items: ["Column", "Row", "Grid", "Card", "Section", "List", "Tabs", "Accordion", "Divider"]
+      },
+      {
+        name: "文字",
+        items: ["Heading", "Text", "Caption", "Callout", "Quote", "CodeBlock", "Alert", "Badge", "TagList"]
+      },
+      {
+        name: "数据",
+        items: ["Stat", "StatGroup", "KeyValueList", "Progress", "RadialProgress", "Gauge", "Rating", "Scale", "AllocationBar", "Sparkline", "Chart", "DataTable", "ComparisonTable", "Timeline"]
+      },
+      {
+        name: "媒体",
+        items: ["Image", "ImageGrid"]
+      },
+      {
+        name: "本地未上线",
+        items: ["Button", "Choice"]
+      }
+    ];
+
+    const components = {
+      Column: {
+        role: "纵向堆叠一块界面里的零件。",
+        fields: ["children", "gap 1-4", "alignment", "distribution"],
+        nest: "可放入任意其他组件。",
+        interact: "无交互。",
+        ui: "默认间距 16px，子项拉满宽度。",
+        preview: `<div class="col"><div class="callout"><strong>结论</strong><div class="small muted">先看总判断。</div></div><div class="small">下一块是指标。</div></div>`
+      },
+      Row: {
+        role: "横向并排。窄屏会折行。",
+        fields: ["children", "gap", "alignment", "distribution"],
+        nest: "常用来并排 Stat、Card、Progress。",
+        interact: "无交互。",
+        ui: "子项最少约 120px 宽。",
+        preview: `<div class="row"><div class="inner-card"><div class="small muted">收入</div><div class="title-lg">48.2</div></div><div class="inner-card"><div class="small muted">达成</div><div class="title-lg">104%</div></div></div>`
+      },
+      Grid: {
+        role: "按列数铺开多个零件。",
+        fields: ["children", "columns 1-4", "gap"],
+        nest: "适合一组 Stat 或 Card。",
+        interact: "无交互。",
+        ui: "列宽不够时自动改成更少列。",
+        preview: `<div class="row"><div class="inner-card">华东</div><div class="inner-card">华北</div><div class="inner-card">华南</div></div>`
+      },
+      Card: {
+        role: "并排对照时给一块内容加框。",
+        fields: ["title", "children"],
+        nest: "里面继续放文字、指标、图表。",
+        interact: "无交互。",
+        ui: "只在并排时使用。白底、16px 圆角、16px 内边距。单独一块时改用标题、间距和分割线。",
+        preview: `<div class="inner-card"><div class="body" style="font-weight:600;margin-bottom:8px">证据边界</div><div class="small muted">只使用已公开政策和已披露数据。</div></div>`
+      },
+      Section: {
+        role: "带小标题的一段内容。",
+        fields: ["title", "eyebrow", "description", "children"],
+        nest: "标题下继续放子组件。",
+        interact: "无交互。",
+        ui: "比 Heading 更轻，适合章节内小节。",
+        preview: `<div><div class="small muted">重点路径</div><div class="body" style="font-weight:600">2026年底—2030年关键兑现阶段</div><div class="small muted" style="margin:4px 0 12px">基于公开会议与路线梳理。</div><div class="callout small">政策定调与底线夯实</div></div>`
+      },
+      List: {
+        role: "条目列表，或再嵌套其他组件。",
+        fields: ["items: title/detail/badge/tone", "或 children"],
+        nest: "items 模式不再嵌套；children 模式可嵌套。",
+        interact: "无交互。",
+        ui: "右侧 badge 用状态色，但是文字色，不是底色块。",
+        preview: `<div><div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid #e5e7eb"><div><div class="body">AI 算力与具身智能</div><div class="small muted">资本开支与订单能见度较高</div></div><span class="brand small">高弹性</span></div><div class="row" style="justify-content:space-between;padding:8px 0"><div><div class="body">电网与公用事业</div><div class="small muted">现金流稳定</div></div><span class="ok small">核心底座</span></div></div>`
+      },
+      Tabs: {
+        role: "在同一位置切换几组内容。",
+        fields: ["tabs: label + children，最多 4 组"],
+        nest: "每个页签里再放组件。",
+        interact: "点击页签，只切换本地显示，不发给助手。",
+        ui: "灰底分段切换，没有下划线。",
+        preview: `<div class="tabs" data-tabs><button class="on" data-tab="0">AI 算力</button><button data-tab="1">新型能源</button><button data-tab="2">服务消费</button></div><div data-pane="0" class="small">国产算力租赁和先进封装。</div><div data-pane="1" class="small" hidden>电网升级与储能运营。</div><div data-pane="2" class="small" hidden>康养与出行服务。</div>`
+      },
+      Accordion: {
+        role: "折叠展开一组问答或说明。",
+        fields: ["items: title/text，最多 8 条"],
+        nest: "只填条目，不能再嵌套其他组件。",
+        interact: "点击标题展开或收起，默认打开第一条。",
+        ui: "条目之间有分割线，右侧用 + / −。",
+        preview: `<div class="acc" data-acc><div><button data-acc-item="0">为什么先看证据边界？<span>−</span></button><div class="pane" data-acc-pane="0">只使用已公开政策和已披露数据。</div></div><div><button data-acc-item="1">康波定位能直接推出牛市吗？<span>+</span></button><div class="pane" data-acc-pane="1" hidden>还需要盈利、利率与风险偏好共振。</div></div></div>`
+      },
+      Divider: {
+        role: "分隔两段内容。",
+        fields: ["无字段"],
+        nest: "不能再放子组件。",
+        interact: "无交互。",
+        ui: "一条浅色横线。",
+        preview: `<div class="small">上一段</div><hr style="border:0;border-top:1px solid #e5e7eb;margin:12px 0"><div class="small">下一段</div>`
+      },
+      Heading: {
+        role: "一块界面的主标题。",
+        fields: ["text", "eyebrow", "subtitle"],
+        nest: "不能再放子组件。",
+        interact: "无交互。",
+        ui: "主标题 18px，右侧可放眉题。",
+        preview: `<div class="row" style="justify-content:space-between"><div class="title-lg">2027—2030：旧周期磨底与新动能扩散并存</div><span class="small muted">康波周期定位</span></div><div class="small muted">更可能是新旧动能切换。</div>`
+      },
+      Text: {
+        role: "一段正文或说明。",
+        fields: ["text", "variant: body / caption"],
+        nest: "不能再放子组件。",
+        interact: "无交互。",
+        ui: "正文 14px，说明 12px 灰色。",
+        preview: `<p class="body">在康波萧条期向开启过渡的阶段。</p><p class="small muted">说明文字用 caption。</p>`
+      },
+      Caption: {
+        role: "更轻的注释。",
+        fields: ["text"],
+        nest: "不能再放子组件。",
+        interact: "无交互。",
+        ui: "12px 灰色。",
+        preview: `<p class="small muted">数据来自已公开披露，不构成投资建议。</p>`
+      },
+      Callout: {
+        role: "突出一句结论或提醒。",
+        fields: ["title", "body"],
+        nest: "不能再放子组件。",
+        interact: "无交互。",
+        ui: "浅灰底，没有状态色。",
+        preview: `<div class="callout"><div class="body" style="font-weight:600">证据边界提示</div><div class="small muted">目前主流机构对 2027—2030 仍以“康波周期定位”为主。</div></div>`
+      },
+      Quote: {
+        role: "引用一句判断或原文。",
+        fields: ["text", "attribution"],
+        nest: "不能再放子组件。",
+        interact: "无交互。",
+        ui: "左侧品牌色竖线。",
+        preview: `<blockquote style="margin:0;border-left:2px solid #0a59f7;padding-left:12px"><div class="body">全面牛市需要盈利、利率与风险偏好共振。</div><div class="small muted">策略观察</div></blockquote>`
+      },
+      CodeBlock: {
+        role: "展示一段代码或配置。",
+        fields: ["code", "language"],
+        nest: "不能再放子组件。",
+        interact: "无交互。",
+        ui: "浅底等宽字体。",
+        preview: `<pre style="margin:0;background:#f3f4f6;border-radius:12px;padding:10px;font-size:12px">allocation: 稳健 + 科技期权</pre>`
+      },
+      Alert: {
+        role: "带状态的提示条。",
+        fields: ["title", "text", "tone"],
+        nest: "不能再放子组件。",
+        interact: "无交互。",
+        ui: "positive / negative / accent / neutral 四种底色。",
+        preview: `<div class="col"><div class="alert bad"><strong>风险</strong><div class="small">康波预期不等于全面牛市。</div></div><div class="alert ok"><strong>可核对</strong><div class="small">订单和资本开支已有公开数据。</div></div></div>`
+      },
+      Badge: {
+        role: "一个短状态词。",
+        fields: ["text", "tone"],
+        nest: "不能再放子组件。",
+        interact: "无交互。",
+        ui: "平台标签：高 22px，彩色底配彩色字。",
+        preview: `<div class="row"><span class="badge ok">已完成</span><span class="badge bad">未达标</span><span class="badge brand">推荐</span></div>`
+      },
+      TagList: {
+        role: "一组主题标签。",
+        fields: ["tags: 字符串数组"],
+        nest: "不能再放子组件。",
+        interact: "无交互。",
+        ui: "中性标签，高 22px，不可点。",
+        preview: `<div class="chips"><span class="chip">长周期磨底</span><span class="chip">全球再平衡</span><span class="chip">十五五规划窗口</span></div>`
+      },
+      Stat: {
+        role: "一个关键数字。",
+        fields: ["label", "value", "delta", "caption", "tone"],
+        nest: "不能再放子组件。",
+        interact: "无交互。",
+        ui: "数字 18px，涨跌用状态色。",
+        preview: `<div><div class="small muted">四区总销售额</div><div class="title-lg">1,660 万元</div><div class="small ok">+8%</div></div>`
+      },
+      StatGroup: {
+        role: "一组最多 4 个指标。",
+        fields: ["items: label/value/delta"],
+        nest: "不能再放子组件。",
+        interact: "无交互。",
+        ui: "两列指标，不加外框。",
+        preview: `<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px"><div><div class="small muted">合计</div><div class="body" style="font-weight:600">100</div><div class="small brand">+8</div></div><div><div class="small muted">达成</div><div class="body" style="font-weight:600">104%</div></div></div>`
+      },
+      KeyValueList: {
+        role: "左右对照的属性列表。",
+        fields: ["items: label/value"],
+        nest: "不能再放子组件。",
+        interact: "无交互。",
+        ui: "左灰右深，行间分割线。",
+        preview: `<div><div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid #e5e7eb"><span class="small muted">观察窗口</span><strong class="body">2027—2030</strong></div><div class="row" style="justify-content:space-between;padding:8px 0"><span class="small muted">主线</span><strong class="body">AI + 服务消费</strong></div></div>`
+      },
+      Progress: {
+        role: "一条进度或占比。",
+        fields: ["label", "value", "max", "caption", "tone"],
+        nest: "不能再放子组件。",
+        interact: "无交互。",
+        ui: "细进度条，颜色跟 tone 走。",
+        preview: `<div><div class="row" style="justify-content:space-between"><span class="body">西南进度</span><span class="small brand">80</span></div><div class="bar"><span style="width:80%"></span></div></div>`
+      },
+      RadialProgress: {
+        role: "环形进度。",
+        fields: ["label", "value 0-100", "caption"],
+        nest: "不能再放子组件。",
+        interact: "无交互。",
+        ui: "圆环 + 右侧说明。",
+        preview: `<div class="row" style="align-items:center"><svg width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="28" fill="none" stroke="#f3f4f6" stroke-width="6"/><circle cx="36" cy="36" r="28" fill="none" stroke="#0a59f7" stroke-width="6" stroke-dasharray="123 176" transform="rotate(-90 36 36)"/><text x="36" y="40" text-anchor="middle" font-size="12">70</text></svg><div><div class="body" style="font-weight:600">产能利用率</div><div class="small muted">公开口径估算</div></div></div>`
+      },
+      Gauge: {
+        role: "半圆仪表，适合单个分数。",
+        fields: ["label", "value", "min", "max", "caption"],
+        nest: "不能再放子组件。",
+        interact: "无交互。",
+        ui: "灰色半圆轨道，蓝色进度，数值在半圆内。",
+        preview: `<div><div class="small muted">风险占用</div><div style="position:relative;width:120px;height:72px;margin-top:4px"><svg width="120" height="72" viewBox="0 0 72 48"><path d="M8 40 A28 28 0 0 1 64 40" fill="none" stroke="#dcdcdc" stroke-width="6" stroke-linecap="round"/><path d="M8 40 A28 28 0 0 1 50 16" fill="none" stroke="#0a59f7" stroke-width="6" stroke-linecap="round"/></svg><div class="body" style="position:absolute;left:0;right:0;bottom:0;text-align:center;font-weight:600">62</div></div></div>`
+      },
+      Rating: {
+        role: "五星评分。",
+        fields: ["label", "value 0-5", "count"],
+        nest: "不能再放子组件。",
+        interact: "只展示，不能点选打分。",
+        ui: "实心星 + 分数。",
+        preview: `<div><div class="small muted">证据完整度</div><div class="body">★★★★<span class="muted">★</span> 4.0 · 12 条</div></div>`
+      },
+      Sparkline: {
+        role: "格子里的小趋势线。",
+        fields: ["label", "values", "value"],
+        nest: "不能再放子组件。",
+        interact: "无交互，无悬停读数。",
+        ui: "数字和折线靠左排在一起。",
+        preview: `<div class="row" style="align-items:center;gap:12px;flex-wrap:nowrap"><div><div class="small muted">近六月</div><div class="body" style="font-weight:600">18.2</div></div><svg width="96" height="32" viewBox="0 0 96 32"><polyline fill="none" stroke="#0a59f7" stroke-width="2" points="0,24 19,18 38,20 57,12 76,10 96,6"/></svg></div>`
+      },
+      Chart: {
+        role: "柱状、折线、面积、饼图。模型也可写 PieChart / LineChart / AreaChart，展示时都收成 Chart。",
+        fields: ["type", "title", "subtitle", "categories", "series"],
+        nest: "不能再放子组件。",
+        interact: "产品里可悬停看数；这份标本用静态示意。",
+        ui: "图例在标题右侧，不加外框。",
+        preview: `<div><div class="row" style="justify-content:space-between"><strong class="body">各地区销售额</strong><span class="small muted">实际</span></div><svg viewBox="0 0 640 140" width="100%" height="140"><rect x="70" y="40" width="36" height="80" fill="#0a59f7" rx="3"/><rect x="230" y="62" width="36" height="58" fill="#0a59f7" rx="3"/><rect x="390" y="78" width="36" height="42" fill="#0a59f7" rx="3"/><rect x="550" y="88" width="36" height="32" fill="#0a59f7" rx="3"/><text x="70" y="136" font-size="11" fill="#64748b">华东</text><text x="230" y="136" font-size="11" fill="#64748b">华北</text><text x="390" y="136" font-size="11" fill="#64748b">华南</text><text x="550" y="136" font-size="11" fill="#64748b">西部</text></svg></div>`
+      },
+      DataTable: {
+        role: "普通数据表。",
+        fields: ["title", "columns: key/label", "rows"],
+        nest: "不能再放子组件。",
+        interact: "无排序、无筛选。",
+        ui: "表头灰色，行间细线。",
+        preview: `<table><thead><tr><th>地区</th><th>销售</th><th>目标</th></tr></thead><tbody><tr><td>华东</td><td>520</td><td>500</td></tr><tr><td>华北</td><td>410</td><td>450</td></tr></tbody></table>`
+      },
+      ComparisonTable: {
+        role: "多方案对照表。",
+        fields: ["options", "rows: feature/values", "highlight"],
+        nest: "不能再放子组件。",
+        interact: "无交互。",
+        ui: "highlight 只改表头文字颜色，整列不高亮。",
+        preview: `<table><thead><tr><th></th><th class="brand">稳健底仓</th><th>均衡</th><th>进取</th></tr></thead><tbody><tr><th>核心逻辑</th><td>现金流</td><td>哑铃配置</td><td>订单弹性</td></tr><tr><th>适合</th><td>求稳</td><td>均衡</td><td>能承受波动</td></tr></tbody></table>`
+      },
+      Timeline: {
+        role: "按时间排列的阶段。",
+        fields: ["items: title/time/detail"],
+        nest: "不能再放子组件。",
+        interact: "无交互。",
+        ui: "左侧圆点加竖线，时间在标题上方。",
+        preview: `<ol style="margin:0;padding:0;list-style:none"><li style="display:flex;gap:12px"><div style="display:flex;width:12px;flex-direction:column;align-items:center"><span style="margin-top:6px;width:8px;height:8px;border-radius:999px;background:#0a59f7"></span><span style="margin-top:4px;width:1px;flex:1;background:#dcdcdc"></span></div><div style="padding-bottom:12px"><div class="small muted">2026年底</div><div class="body" style="font-weight:600">政策定调与底线夯实</div><div class="small muted">中央经济工作会议明确基调。</div></div></li><li style="display:flex;gap:12px"><div style="display:flex;width:12px;flex-direction:column;align-items:center"><span style="margin-top:6px;width:8px;height:8px;border-radius:999px;background:#0a59f7"></span></div><div><div class="small muted">2027年</div><div class="body" style="font-weight:600">全球再平衡与国内磨底</div></div></li></ol>`
+      },
+      Image: {
+        role: "按地址显示一张图。",
+        fields: ["url", "alt", "caption", "size: default / small / avatar"],
+        nest: "不能再放子组件。",
+        interact: "点图可看大图。加载失败则整张隐藏。",
+        ui: "默认大图按原比例；small 约 96px 方图；avatar 为 40px 圆图。",
+        preview: `<figure style="margin:0"><div class="photo">产业现场</div><figcaption class="small muted">厂区外观</figcaption></figure>`
+      },
+      ImageGrid: {
+        role: "多图并排，最多 12 张。",
+        fields: ["items: url/alt/caption"],
+        nest: "不能再放子组件。",
+        interact: "1 到 4 张时全部展示。超过 4 张时先露出前 4 张，第 4 张显示 +N 和「查看全部」。点查看全部展开，可再收起。点其余图进入大图浏览。坏图会被拿掉。",
+        ui: "一行最多 4 张方图，间距 4px，圆角 14px。不足 4 张时格子大小不变，不拉满整行。",
+        preview: `<div class="gallery-row four"><div class="gallery-tile" style="background:linear-gradient(135deg,#dbe7ff,#eef2ff)">外观</div><div class="gallery-tile" style="background:linear-gradient(135deg,#dcfce7,#f0fdf4)">侧面</div><div class="gallery-tile" style="background:linear-gradient(135deg,#fde68a,#fff7ed)">细节</div><div class="gallery-tile" style="background:linear-gradient(135deg,#e0e7ff,#f8fafc)"><span class="count-badge"><strong>+7</strong>查看全部</span></div></div>`
+      },
+      AllocationBar: {
+        role: "一条分段占比，下面列出各项百分比。",
+        fields: ["title", "items: label/value，最多 8 项"],
+        nest: "不能再放子组件。",
+        interact: "悬停某一段时，对应图例标出。",
+        ui: "细圆角条按份额切开，图例在下方，每项带对应色点。",
+        preview: `<div data-alloc><div class="body" style="font-weight:600;margin-bottom:8px">持仓</div><div class="alloc-bar" style="padding:6px 0;height:22px;background:transparent"><span class="alloc-seg" data-alloc-seg="0" style="width:60%;height:10px;border-radius:999px 0 0 999px;background:#0a59f7"></span><span class="alloc-seg" data-alloc-seg="1" style="width:25%;height:10px;background:#64bb5c"></span><span class="alloc-seg" data-alloc-seg="2" style="width:15%;height:10px;border-radius:0 999px 999px 0;background:#f59e0b"></span></div><ul class="alloc-legend"><li class="small" data-alloc-row="0"><span style="display:flex;align-items:center;gap:8px"><span class="legend-dot" style="background:#0a59f7"></span><span class="alloc-label">股票</span></span><span style="font-weight:500">60%</span></li><li class="small" data-alloc-row="1"><span style="display:flex;align-items:center;gap:8px"><span class="legend-dot" style="background:#64bb5c"></span><span class="alloc-label">债券</span></span><span style="font-weight:500">25%</span></li><li class="small" data-alloc-row="2"><span style="display:flex;align-items:center;gap:8px"><span class="legend-dot" style="background:#f59e0b"></span><span class="alloc-label">现金</span></span><span style="font-weight:500">15%</span></li></ul></div>`
+      },
+      Scale: {
+        role: "展示用的等级条，不接收点击。",
+        fields: ["title", "steps 3-7", "startLabel", "endLabel", "startCaption", "endCaption"],
+        nest: "不能再放子组件。",
+        interact: "无交互。",
+        ui: "一排编号色块，两端写起止说明。",
+        preview: `<div class="small muted" style="display:flex;justify-content:space-between;margin-bottom:8px"><span>低落</span><span>高涨</span></div><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px"><div style="height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:600;background:#eef0f3">1</div><div style="height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:600;background:#d1ebcf">2</div><div style="height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:600;background:#f8c5a6">3</div><div style="height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:600;background:#cedefd">4</div><div style="height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:600;background:#b5cdfd">5</div></div><div class="small muted" style="display:flex;justify-content:space-between;margin-top:8px"><span>需要休息</span><span>状态很好</span></div>`
+      },
+      Button: {
+        role: "本地未上线。点下去把一句话发回对话。",
+        fields: ["label", "send"],
+        nest: "不能再放子组件。",
+        interact: "点击后作为下一条用户消息发出。标本里只弹出将要发送的句子。",
+        ui: "复用对话里的默认按钮，高度 32px。一张操作区只留一个主按钮。",
+        preview: `<button class="btn" data-send="生成我的投资方案">生成我的投资方案</button>`
+      },
+      Choice: {
+        role: "本地未上线。一组互斥选项。",
+        fields: ["title", "options: label/send，最多 8 项"],
+        nest: "不能再放子组件。",
+        interact: "点一项即发送，没有“先选再提交”。",
+        ui: "一组描边按钮横排，没有主按钮。",
+        preview: `<div class="body" style="font-weight:600;margin-bottom:8px">风险偏好</div><div class="row"><button class="btn outline" data-send="按稳健偏好继续">稳健</button><button class="btn outline" data-send="按均衡偏好继续">均衡</button><button class="btn outline" data-send="按进取偏好继续">进取</button></div>`
+      }
+    };
+
+    const nav = document.getElementById("nav");
+    groups.forEach((group) => {
+      const title = document.createElement("div");
+      title.className = "group";
+      title.textContent = group.name;
+      nav.appendChild(title);
+      group.items.forEach((name) => {
+        const link = document.createElement("a");
+        link.href = "#" + name;
+        link.dataset.nav = name;
+        link.innerHTML = `<span>${name}</span>${newTag(name)}`;
+        nav.appendChild(link);
+      });
+    });
+
+    function fieldChips(fields) {
+      return `<div class="chips">${fields.map((item) => `<span class="chip">${item}</span>`).join("")}</div>`;
+    }
+
+    function renderOverview() {
+      const cards = groups.map((group) => `
+        <section class="card">
+          <h3>${group.name}</h3>
+          <div class="overview">
+            ${group.items.map((name) => `<a href="#${name}"><strong>${name}${newTag(name)}</strong><span class="small muted">${components[name].role}</span></a>`).join("")}
+          </div>
+        </section>
+      `).join("");
+      return `
+        <p class="kicker">当前组件有什么</p>
+        <h2>对话里可用的 A2UI 组件</h2>
+        <p class="lead">moreaidd 当前目录有 34 个组件。Chart 另外接受 PieChart、LineChart、AreaChart 三种写法。Button 和 Choice 只在本地改动里，还没有上线。</p>
+        ${cards}
+      `;
+    }
+
+    function renderCompose() {
+      return `
+        <p class="kicker">当前组件的组成结构</p>
+        <h2>一条回答是怎么拼起来的</h2>
+        <p class="lead">用户看到的是 Markdown 段落和界面块穿插。每一块界面都是一棵组件树，不是一张固定仪表盘。</p>
+        <section class="card">
+          <h3>三层关系</h3>
+          <div class="meta">
+            <dt>回答</dt><dd>先写说明，再插入一块界面，再继续写说明。</dd>
+            <dt>界面块</dt><dd>最外层通常是 Column，或一个自带 children 的布局组件。</dd>
+            <dt>零件</dt><dd>布局组件负责排列；内容组件负责标题、数字、图、表、列表。</dd>
+          </div>
+        </section>
+        <section class="card">
+          <h3>谁能包住谁</h3>
+          <div class="meta">
+            <dt>能嵌套</dt><dd>Column、Row、Grid、Card、Section、List、Tabs。</dd>
+            <dt>不能嵌套</dt><dd>Heading、Stat、Chart、Table、Timeline、Image、Accordion 等内容组件，只填字段。</dd>
+            <dt>组合例子</dt><dd>Column → Heading + Callout + Grid(Stat, Stat, Stat) + Chart。</dd>
+          </div>
+        </section>
+        <section class="card">
+          <h3>一块报告界面的样子</h3>
+          <div class="stage bubble">
+            <div class="col">
+              <div>
+                <div class="title-lg">2027—2030：旧周期磨底与新动能扩散并存</div>
+                <div class="small muted">更可能是新旧动能切换与结构再平衡。</div>
+              </div>
+              <div class="callout"><div class="body" style="font-weight:600">证据边界提示</div><div class="small muted">只使用已公开政策和已披露数据。</div></div>
+              <div class="chips"><span class="chip">长周期磨底</span><span class="chip">全球再平衡</span><span class="chip">十五五规划窗口</span></div>
+              <ol style="margin:0;padding:0;list-style:none">
+                <li style="display:flex;gap:12px"><div style="display:flex;width:12px;flex-direction:column;align-items:center"><span style="margin-top:6px;width:8px;height:8px;border-radius:999px;background:#0a59f7"></span><span style="margin-top:4px;width:1px;flex:1;background:#dcdcdc"></span></div><div style="padding-bottom:10px"><div class="small muted">2026年底</div><div class="body" style="font-weight:600">政策定调与底线夯实</div></div></li>
+                <li style="display:flex;gap:12px"><div style="display:flex;width:12px;flex-direction:column;align-items:center"><span style="margin-top:6px;width:8px;height:8px;border-radius:999px;background:#0a59f7"></span></div><div><div class="small muted">2027年</div><div class="body" style="font-weight:600">全球再平衡与国内磨底</div></div></li>
+              </ol>
+            </div>
+          </div>
+          <p class="note">这就是投资题截图里那类界面：标题、结论、标签、时间线叠在同一个 Column 里。</p>
+        </section>
+      `;
+    }
+
+    function renderComponent(name) {
+      const item = components[name];
+      return `
+        <p class="kicker">${groups.find((group) => group.items.includes(name)).name}</p>
+        <h2>${name}${newTag(name)}</h2>
+        <p class="lead">${item.role}</p>
+        <section class="card">
+          <h3>单独展示</h3>
+          <div class="stage">${item.preview}</div>
+        </section>
+        <section class="card">
+          <h3>组成结构</h3>
+          <div class="meta">
+            <dt>字段</dt><dd>${fieldChips(item.fields)}</dd>
+            <dt>嵌套</dt><dd>${item.nest}</dd>
+          </div>
+        </section>
+        <section class="card">
+          <h3>交互和 UI</h3>
+          <div class="meta">
+            <dt>交互</dt><dd>${item.interact}</dd>
+            <dt>UI</dt><dd>${item.ui}</dd>
+          </div>
+        </section>
+      `;
+    }
+
+    function bindPreview(root) {
+      root.querySelectorAll("[data-tabs]").forEach((tabs) => {
+        tabs.addEventListener("click", (event) => {
+          const button = event.target.closest("[data-tab]");
+          if (!button) return;
+          const box = tabs.parentElement;
+          tabs.querySelectorAll("button").forEach((item) => item.classList.toggle("on", item === button));
+          box.querySelectorAll("[data-pane]").forEach((pane) => {
+            pane.hidden = pane.dataset.pane !== button.dataset.tab;
+          });
+        });
+      });
+      root.querySelectorAll("[data-acc]").forEach((box) => {
+        box.addEventListener("click", (event) => {
+          const button = event.target.closest("[data-acc-item]");
+          if (!button) return;
+          const id = button.dataset.accItem;
+          const pane = box.querySelector(`[data-acc-pane="${id}"]`);
+          const willOpen = pane.hidden;
+          box.querySelectorAll("[data-acc-pane]").forEach((item) => { item.hidden = true; });
+          box.querySelectorAll("[data-acc-item] span").forEach((mark) => { mark.textContent = "+"; });
+          if (willOpen) {
+            pane.hidden = false;
+            button.querySelector("span").textContent = "−";
+          }
+        });
+      });
+      root.querySelectorAll("[data-send]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const toast = document.getElementById("toast");
+          toast.textContent = "将发送：" + button.dataset.send;
+          toast.style.display = "block";
+          setTimeout(() => { toast.style.display = "none"; }, 1800);
+        });
+      });
+      root.querySelectorAll("[data-alloc]").forEach((box) => {
+        const segs = [...box.querySelectorAll("[data-alloc-seg]")];
+        const rows = [...box.querySelectorAll("[data-alloc-row]")];
+        const clear = () => {
+          segs.forEach((seg) => { seg.style.opacity = ""; });
+          rows.forEach((row) => { row.classList.remove("on", "dim"); });
+        };
+        segs.forEach((seg) => {
+          seg.addEventListener("mouseenter", () => {
+            const index = seg.dataset.allocSeg;
+            segs.forEach((item) => { item.style.opacity = item.dataset.allocSeg === index ? "1" : "0.35"; });
+            rows.forEach((row) => {
+              const on = row.dataset.allocRow === index;
+              row.classList.toggle("on", on);
+              row.classList.toggle("dim", !on);
+            });
+          });
+        });
+        box.addEventListener("mouseleave", clear);
+      });
+    }
+
+    function route() {
+      const name = (location.hash || "#overview").slice(1);
+      const main = document.getElementById("main");
+      if (name === "compose") main.innerHTML = renderCompose();
+      else if (components[name]) main.innerHTML = renderComponent(name);
+      else main.innerHTML = renderOverview();
+      document.querySelectorAll("[data-nav]").forEach((link) => {
+        link.classList.toggle("active", link.dataset.nav === (components[name] || name === "compose" ? name : "overview"));
+      });
+      bindPreview(main);
+    }
+
+    window.addEventListener("hashchange", route);
+    route();
+  </script>
+</body>
+</html>

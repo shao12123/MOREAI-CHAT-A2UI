@@ -1,0 +1,99 @@
+.a2ui-host,
+.a2ui-card {
+  --a2ui-card-radius: 16px;
+  --a2ui-shadow-card: 0 1px 10px rgb(0 0 0 / 5%), 0 4px 5px rgb(0 0 0 / 8%), 0 2px 4px -1px rgb(0 0 0 / 12%);
+}
+
+.a2ui-host {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.dark .a2ui-host,
+.a2ui-host.dark,
+.dark .a2ui-card {
+  --a2ui-shadow-card: 0 1px 10px rgb(0 0 0 / 24%), 0 4px 5px rgb(0 0 0 / 20%), 0 2px 4px -1px rgb(0 0 0 / 28%);
+}
+
+.a2ui-card {
+  border-radius: var(--a2ui-card-radius);
+  border-color: var(--component-border);
+  background: var(--bg-color-container);
+  box-shadow: var(--a2ui-shadow-card);
+}
+
+.a2ui-title-large {
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 600;
+}
+
+.a2ui-tag {
+  display: inline-flex;
+  height: 22px;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+a2ui-react-column,
+a2ui-react-row,
+a2ui-react-grid,
+a2ui-react-card,
+a2ui-react-list,
+a2ui-react-tabs,
+a2ui-react-divider,
+a2ui-react-heading,
+a2ui-react-text,
+a2ui-react-stat,
+a2ui-react-badge,
+a2ui-react-progress,
+a2ui-react-chart,
+a2ui-react-datatable,
+a2ui-react-callout,
+a2ui-react-caption,
+a2ui-react-section,
+a2ui-react-accordion,
+a2ui-react-quote,
+a2ui-react-codeblock,
+a2ui-react-alert,
+a2ui-react-statgroup,
+a2ui-react-keyvaluelist,
+a2ui-react-taglist,
+a2ui-react-timeline,
+a2ui-react-comparisontable,
+a2ui-react-radialprogress,
+a2ui-react-rating,
+a2ui-react-sparkline,
+a2ui-react-gauge,
+a2ui-react-image,
+a2ui-react-imagegrid,
+a2ui-react-allocationbar,
+a2ui-react-scale,
+a2ui-react-button,
+a2ui-react-choice {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+a2ui-react-card {
+  flex: 1 1 16rem;
+  min-width: min(100%, 16rem);
+}
+
+a2ui-react-row > * {
+  flex: 1 1 7.5rem;
+  min-width: min(100%, 7.5rem);
+  max-width: 100%;
+}
+
+a2ui-react-row > a2ui-react-image,
+a2ui-react-row > a2ui-react-imagegrid {
+  flex: 1 1 100%;
+  min-width: min(100%, 16rem);
+}
